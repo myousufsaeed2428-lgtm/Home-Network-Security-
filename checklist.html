@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checklist — Ground Truth</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="wrap">
+    <a href="index.html" class="brand"><span class="dot"></span>GROUND TRUTH <span class="tag">SEC-EDU</span></a>
+    <div class="navlinks">
+      <a href="index.html">home</a>
+      <a href="topics.html">topics</a>
+      <a href="checklist.html" class="active">checklist</a>
+      <a href="about.html">about</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero wrap" style="padding-bottom:30px;">
+  <div class="case-id"><span class="bar"></span>SELF-AUDIT</div>
+  <h1 style="font-size:clamp(28px,5vw,42px);">Score your own setup.</h1>
+  <p class="lede">Check off what's already true for you. The gauge updates live — nothing here is sent anywhere, it all runs in your browser.</p>
+</header>
+
+<section class="block wrap">
+  <div class="checker-grid">
+
+    <div>
+      <div class="redaction" style="margin-top:0;"><div class="block short"></div><div class="block"></div><div class="num">ACCOUNTS &amp; ACCESS</div></div>
+      <div id="group-accounts"></div>
+
+      <div class="redaction"><div class="block short"></div><div class="block"></div><div class="num">DEVICES &amp; SOFTWARE</div></div>
+      <div id="group-devices"></div>
+
+      <div class="redaction"><div class="block short"></div><div class="block"></div><div class="num">NETWORK &amp; BACKUP</div></div>
+      <div id="group-network"></div>
+    </div>
+
+    <div>
+      <div class="gauge-panel">
+        <svg id="gaugeSvg" viewBox="0 0 220 130" width="100%">
+          <path d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="#1F2A37" stroke-width="16" stroke-linecap="round"/>
+          <path id="gaugeArc" d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="#F5A623" stroke-width="16" stroke-linecap="round"
+                stroke-dasharray="283" stroke-dashoffset="283"/>
+        </svg>
+        <div class="gscore" id="gscoreText">0<span style="font-size:20px;color:var(--muted);">/18</span></div>
+        <div class="glabel">SECURITY SCORE</div>
+        <div class="gverdict" id="gverdict">NOT STARTED</div>
+        <div class="gnote">Aim for 14+ before you consider your setup solid. Every unchecked item links back to a case file.</div>
+      </div>
+
+      <div class="pw-tool">
+        <label class="mono">TEST A PASSWORD PATTERN (not stored, not sent anywhere)</label>
+        <input type="text" id="pwInput" placeholder="Type a sample password to check its strength" autocomplete="off">
+        <div class="pw-bar"><div class="pw-bar-fill" id="pwBarFill"></div></div>
+        <div class="pw-verdict" id="pwVerdict">Waiting for input…</div>
+        <div class="pw-hints" id="pwHints"></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>GROUND TRUTH / SEC-EDU</span>
+    <span>Runs entirely client-side.</span>
+  </div>
+</footer>
+
+<script>
+// ----- Checklist items: [id, title, description, weight, groupEl] -----
+const items = [
+  {g:'group-accounts', t:'I use a password manager', d:'Every account gets a unique, random password.', w:2},
+  {g:'group-accounts', t:'MFA is on for email', d:'Your email is the recovery key to almost everything else.', w:3},
+  {g:'group-accounts', t:'MFA is on for banking / financial apps', d:'Highest-value accounts, highest priority for a second factor.', w:2},
+  {g:'group-accounts', t:'I don\'t reuse passwords across sites', d:'One leak shouldn\'t compromise every account you own.', w:2},
+  {g:'group-accounts', t:'I\'d verify an urgent request before acting', d:'Calling back on a known number, not trusting the message alone.', w:2},
+  {g:'group-accounts', t:'I check sender addresses / links before clicking', d:'Display names are trivial to fake; the actual address usually isn\'t.', w:1},
+  {g:'group-devices', t:'Automatic updates are on for my OS', d:'Closes known vulnerabilities without you having to remember.', w:2},
+  {g:'group-devices', t:'My browser updates automatically', d:'The browser is the most-attacked piece of software you run.', w:1},
+  {g:'group-devices', t:'My phone is on a supported, updated OS version', d:'Old phones eventually stop receiving security patches entirely.', w:1},
+  {g:'group-devices', t:'I don\'t install apps from outside official stores', d:'Sideloaded apps skip the review process that catches malware.', w:1},
+  {g:'group-devices', t:'My devices lock automatically with a PIN/biometric', d:'A lost or stolen device shouldn\'t be an open account.', w:1},
+  {g:'group-network', t:'My home Wi-Fi uses WPA2/WPA3, not the default password', d:'Default router credentials are public and searchable.', w:1},
+  {g:'group-network', t:'I avoid sensitive logins on public Wi-Fi', d:'Or I use a VPN when I have no other choice.', w:1},
+  {g:'group-network', t:'My router firmware is kept up to date', d:'Routers get patched too — they\'re just easy to forget.', w:1},
+  {g:'group-network', t:'I have a backup of important files', d:'Somewhere other than the device itself.', w:2},
+  {g:'group-network', t:'At least one backup is offline or off-site', d:'So ransomware on your network can\'t reach it too.', w:1},
+  {g:'group-network', t:'I\'ve actually tested restoring a backup', d:'An untested backup is a hope, not a plan.', w:1},
+  {g:'group-network', t:'I know who to contact if an account is compromised', d:'Bank fraud line, IT helpdesk, or platform support — decided in advance.', w:1},
+];
+
+const maxScore = items.reduce((s,i)=>s+i.w,0);
+let groups = {};
+
+items.forEach((item, idx)=>{
+  const el = document.createElement('div');
+  el.className = 'check-item';
+  el.innerHTML = `
+    <input type="checkbox" id="chk${idx}" data-weight="${item.w}">
+    <label for="chk${idx}" style="flex:1;">
+      <div class="ctitle">${item.t}</div>
+      <div class="cdesc">${item.d}</div>
+    </label>
+    <div class="cweight">+${item.w}</div>
+  `;
+  document.getElementById(item.g).appendChild(el);
+});
+
+const checkboxes = document.querySelectorAll('.check-item input[type=checkbox]');
+const arc = document.getElementById('gaugeArc');
+const scoreText = document.getElementById('gscoreText');
+const verdictEl = document.getElementById('gverdict');
+const ARC_LENGTH = 283;
+
+function updateGauge(){
+  let score = 0;
+  checkboxes.forEach(c=>{ if(c.checked) score += parseInt(c.dataset.weight); });
+  const pct = score / maxScore;
+  const offset = ARC_LENGTH - (ARC_LENGTH * pct);
+  arc.style.strokeDashoffset = offset;
+
+  let color = '#E5484D';
+  let verdict = 'HIGH EXPOSURE';
+  if(pct >= 0.8){ color = '#2BD9A5'; verdict = 'SOLID POSTURE'; }
+  else if(pct >= 0.55){ color = '#F5A623'; verdict = 'MODERATE EXPOSURE'; }
+  else if(pct >= 0.3){ color = '#F5A623'; verdict = 'NEEDS ATTENTION'; }
+
+  arc.setAttribute('stroke', color);
+  verdictEl.style.color = color;
+  verdictEl.style.border = `1px solid ${color}`;
+  verdictEl.textContent = verdict;
+  scoreText.innerHTML = `${score}<span style="font-size:20px;color:var(--muted);">/${maxScore}</span>`;
+}
+checkboxes.forEach(c=> c.addEventListener('change', updateGauge));
+updateGauge();
+
+// ----- Password strength tool (heuristic, local only) -----
+const pwInput = document.getElementById('pwInput');
+const pwBarFill = document.getElementById('pwBarFill');
+const pwVerdict = document.getElementById('pwVerdict');
+const pwHints = document.getElementById('pwHints');
+
+function scorePassword(pw){
+  if(!pw) return {pct:0, label:'Waiting for input…', checks:{}};
+  const checks = {
+    length: pw.length >= 12,
+    upper: /[A-Z]/.test(pw),
+    lower: /[a-z]/.test(pw),
+    number: /[0-9]/.test(pw),
+    symbol: /[^A-Za-z0-9]/.test(pw),
+    noCommon: !/(password|123456|qwerty|letmein|welcome|admin)/i.test(pw),
+  };
+  let points = 0;
+  if(checks.length) points += 2; else if(pw.length >= 8) points += 1;
+  if(checks.upper) points += 1;
+  if(checks.lower) points += 1;
+  if(checks.number) points += 1;
+  if(checks.symbol) points += 1;
+  if(checks.noCommon) points += 1; else points = Math.max(0, points-3);
+  const maxPoints = 7;
+  const pct = Math.max(0, Math.min(1, points/maxPoints));
+  let label = 'Very weak';
+  if(pct >= 0.85) label = 'Strong';
+  else if(pct >= 0.65) label = 'Reasonable';
+  else if(pct >= 0.4) label = 'Weak';
+  return {pct, label, checks};
+}
+
+pwInput.addEventListener('input', ()=>{
+  const {pct, label, checks} = scorePassword(pwInput.value);
+  pwBarFill.style.width = (pct*100) + '%';
+  pwBarFill.style.background = pct >= 0.85 ? '#2BD9A5' : pct >= 0.65 ? '#F5A623' : pct >= 0.4 ? '#F5A623' : '#E5484D';
+  pwVerdict.textContent = pwInput.value ? `Verdict: ${label}` : 'Waiting for input…';
+  if(pwInput.value){
+    pwHints.innerHTML = `
+      <span class="${checks.length? 'ok':'no'}">${checks.length? '✓':'✗'} 12+ chars</span>
+      <span class="${checks.upper && checks.lower? 'ok':'no'}">${checks.upper && checks.lower? '✓':'✗'} mixed case</span>
+      <span class="${checks.number? 'ok':'no'}">${checks.number? '✓':'✗'} number</span>
+      <span class="${checks.symbol? 'ok':'no'}">${checks.symbol? '✓':'✗'} symbol</span>
+      <span class="${checks.noCommon? 'ok':'no'}">${checks.noCommon? '✓':'✗'} not a common pattern</span>
+    `;
+  } else {
+    pwHints.innerHTML = '';
+  }
+});
+</script>
+
+</body>
+</html>

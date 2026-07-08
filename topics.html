@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topics — Ground Truth</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="wrap">
+    <a href="index.html" class="brand"><span class="dot"></span>GROUND TRUTH <span class="tag">SEC-EDU</span></a>
+    <div class="navlinks">
+      <a href="index.html">home</a>
+      <a href="topics.html" class="active">topics</a>
+      <a href="checklist.html">checklist</a>
+      <a href="about.html">about</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero wrap" style="padding-bottom:40px;">
+  <div class="case-id"><span class="bar"></span>OPEN CASE FILES</div>
+  <h1 style="font-size:clamp(28px,5vw,42px);">Five files. Five ways in.</h1>
+  <p class="lede">Click a file to open it. Each covers what the threat is, why it works, and the concrete defense.</p>
+</header>
+
+<section class="block wrap" style="padding-top:40px;">
+  <div class="file-list">
+
+    <div class="file" data-file="1">
+      <div class="fid">SEC-01</div>
+      <div>
+        <h3>Password Reuse &amp; Weak Credentials</h3>
+        <div class="fmeta">The oldest weakness in the field — still the most common way in.</div>
+      </div>
+      <div class="flevel high">HIGH IMPACT</div>
+      <div class="file-body">
+        <p><strong>What it is:</strong> Using the same password across services, or choosing ones that are easy to guess or crack (names, birthdays, "password123").</p>
+        <p><strong>Why it works:</strong> One leaked database gives an attacker a password they can try everywhere else you have an account — a technique called credential stuffing. It's automated, cheap, and works at massive scale.</p>
+        <p><strong>What actually defends against it:</strong></p>
+        <ul>
+          <li><strong>A password manager</strong> so every account gets a long, unique, random password without you memorizing any of them.</li>
+          <li><strong>Multi-factor authentication (MFA)</strong> on email, banking, and any account with recovery access to others — this is the single highest-leverage control on this whole site.</li>
+          <li><strong>Passphrases over passwords</strong> where a manager isn't an option: four unrelated words beat "P@ssw0rd!" for both strength and memorability.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="file" data-file="2">
+      <div class="fid">SEC-02</div>
+      <div>
+        <h3>Phishing &amp; Social Engineering</h3>
+        <div class="fmeta">Attacking the person, not the system.</div>
+      </div>
+      <div class="flevel high">HIGH IMPACT</div>
+      <div class="file-body">
+        <p><strong>What it is:</strong> Messages — email, SMS, calls, DMs — designed to make you act fast: click a link, hand over a code, approve a login, pay an invoice.</p>
+        <p><strong>Why it works:</strong> It exploits urgency, authority, and trust rather than any technical flaw. A message that looks like it's from your bank or your boss short-circuits normal caution.</p>
+        <p><strong>What actually defends against it:</strong></p>
+        <ul>
+          <li>Verify the request through a second channel — call the person or company using a number you already had, not one from the message.</li>
+          <li>Check the actual sender address and where a link really points before clicking, not just the display name or text.</li>
+          <li>Treat any message that demands urgency, secrecy, or bypassing normal process as a signal to slow down, not speed up.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="file" data-file="3">
+      <div class="fid">SEC-03</div>
+      <div>
+        <h3>Unpatched Software &amp; Devices</h3>
+        <div class="fmeta">The doors nobody remembered to lock.</div>
+      </div>
+      <div class="flevel med">MEDIUM IMPACT</div>
+      <div class="file-body">
+        <p><strong>What it is:</strong> Running operating systems, apps, or firmware with known, publicly documented vulnerabilities because updates were delayed or ignored.</p>
+        <p><strong>Why it works:</strong> Once a vulnerability is public, attackers automate scans for it. A patch that's been out for months but not installed is an open door with a known address.</p>
+        <p><strong>What actually defends against it:</strong></p>
+        <ul>
+          <li>Turn on automatic updates for your OS, browser, and phone — the biggest single reduction in this risk.</li>
+          <li>Retire hardware and software that no longer receives security updates at all.</li>
+          <li>Restart devices regularly — many updates only take effect after a reboot.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="file" data-file="4">
+      <div class="fid">SEC-04</div>
+      <div>
+        <h3>Unsecured Networks</h3>
+        <div class="fmeta">Data in transit is data exposed.</div>
+      </div>
+      <div class="flevel med">MEDIUM IMPACT</div>
+      <div class="file-body">
+        <p><strong>What it is:</strong> Sending sensitive data over open Wi-Fi, or leaving home/office routers on default settings.</p>
+        <p><strong>Why it works:</strong> Open networks let others on the same network potentially observe traffic; default router credentials are public knowledge and searchable.</p>
+        <p><strong>What actually defends against it:</strong></p>
+        <ul>
+          <li>Change default router admin passwords and use WPA3 (or WPA2) encryption, never open networks, at home.</li>
+          <li>Use a reputable VPN on public Wi-Fi, or just avoid sensitive logins until you're on a trusted network.</li>
+          <li>Keep router firmware updated the same way you update a phone or laptop.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="file" data-file="5">
+      <div class="fid">SEC-05</div>
+      <div>
+        <h3>No Backup Plan</h3>
+        <div class="fmeta">Prevention fails eventually — recovery is the real safety net.</div>
+      </div>
+      <div class="flevel low">LOWER LIKELIHOOD, HIGH COST</div>
+      <div class="file-body">
+        <p><strong>What it is:</strong> Having no independent copy of important files, so ransomware, hardware failure, or accidental deletion becomes unrecoverable.</p>
+        <p><strong>Why it works:</strong> Attackers count on backups not existing — it's what makes ransomware profitable. No backup means the only choice left is paying or losing the data.</p>
+        <p><strong>What actually defends against it:</strong></p>
+        <ul>
+          <li>Follow the 3-2-1 rule: 3 copies of important data, on 2 different media types, with 1 stored offline or off-site.</li>
+          <li>Test restoring from backup occasionally — an untested backup is a hope, not a plan.</li>
+          <li>Keep at least one backup disconnected from the network so ransomware can't reach it too.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>GROUND TRUTH / SEC-EDU</span>
+    <a href="checklist.html" style="color:var(--amber); text-decoration:none;">Now run the checklist →</a>
+  </div>
+</footer>
+
+<script>
+document.querySelectorAll('.file').forEach(f=>{
+  f.addEventListener('click', ()=>{
+    f.querySelector('.file-body').classList.toggle('open');
+  });
+});
+</script>
+
+</body>
+</html>
